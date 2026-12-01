@@ -52,6 +52,9 @@
   .btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
   .btn.claro { background: #fff; color: var(--tinta); border: 3px solid var(--linea); box-shadow: none; }
   .link { font-weight: 800; color: var(--suave); text-decoration: underline; text-underline-offset: 4px; font-size: .95rem; }
+  .link:hover { color: var(--tinta); }
+  .fin-dia { position: absolute; bottom: 2.4vh; right: 2vw; display: flex; gap: 1.6rem; }
+  .fin-dia .link { font-size: .85rem; }
 
   /* ---------- 1. bienvenida ---------- */
   #bienvenida img { width: clamp(150px, 16vw, 360px); margin-bottom: 2.5vh; }
@@ -208,6 +211,10 @@
     <div class="paso"><div class="ic" style="background:var(--azul)">4</div><b>4 niveles</b><small>2 preguntas por nivel, de lo ligero a lo profundo</small></div>
   </div>
   <button class="btn" data-accion="aNombres">Comenzar →</button>
+  <div class="fin-dia">
+    <button class="link" data-accion="ranking">🏆 Ranking</button>
+    <button class="link" data-accion="reiniciarDia">🗓 Reiniciar el día</button>
+  </div>
 </section>
 
 <!-- 2. NOMBRES -->
@@ -266,6 +273,7 @@
   <div class="acciones">
     <button class="btn" data-accion="otraPareja">Nueva pareja</button>
     <button class="link" data-accion="ranking">Ver ranking</button>
+    <button class="link" data-accion="reiniciarDia">Reiniciar el día</button>
   </div>
 </section>
 
@@ -584,8 +592,25 @@ function ranking() {
     });
   }
   modal("🏆 Ranking de parejas", cuerpo, [
-    ["Borrar ranking", () => modal("¿Borrar el ranking?", "Se eliminarán todas las parejas guardadas en este navegador.", [["Cancelar", ranking, true], ["Sí, borrar", () => LS.set("qtmc2-ranking", [])]]), true],
+    ["Reiniciar el día", reiniciarDia, true],
     ["Cerrar", null]
+  ]);
+}
+
+/* Fin del día: borra todas las parejas del ranking y vuelve a mezclar las preguntas */
+function reiniciarDia() {
+  const n = LS.get("qtmc2-ranking", []).length;
+  const txt = n
+    ? `Se borrarán ${n === 1 ? "la pareja registrada" : `las ${n} parejas registradas`} y las preguntas se volverán a mezclar. Esto no se puede deshacer.`
+    : "No hay parejas registradas. Las preguntas se volverán a mezclar para empezar de cero.";
+  modal("¿Reiniciar el día?", txt, [
+    ["Cancelar", null, true],
+    ["Sí, borrar todo", () => {
+      LS.set("qtmc2-ranking", []);
+      mazos = {}; NIVELES.forEach(x => mazos[x.id] = barajar(x.preguntas.map((_, i) => i))); LS.set("qtmc2-mazos", mazos);
+      volverInicio();
+      modal("¡Listo para un nuevo día!", "Se borraron todas las parejas. El juego quedó como nuevo.", [["Aceptar", null]]);
+    }]
   ]);
 }
 
@@ -606,7 +631,7 @@ function pantallaCompleta() { if (!document.fullscreenElement) document.document
 
 /* ---------- eventos ---------- */
 const ACC = {
-  aNombres, jugar, empezarNivel, siguiente, cambiar, reiniciar, ranking,
+  aNombres, jugar, empezarNivel, siguiente, cambiar, reiniciar, ranking, reiniciarDia,
   si: () => responder(true), no: () => responder(false),
   otraPareja: () => { volverInicio(); aNombres(); },
   pantalla: pantallaCompleta
