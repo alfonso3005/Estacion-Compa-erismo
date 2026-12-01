@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué tanto me conoces?</title>
+<meta name="description" content="Dinámica de compañerismo · Semana de la Cultura CREI">
+<link rel="icon" href="logo-crei.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --morado: #5B4F9C;
+    --naranja: #EF8115;
+    --turquesa: #22B1BD;
+    --azul: #1E70B7;
+    --gris: #8C8C8C;
+    --tinta: #2B2645;
+    --suave: #6B6880;
+    --fondo: #FFFFFF;
+    --fondo2: #F5F3FA;
+    --linea: #E4E1EF;
+    --nivel: var(--morado);
+    --radio: clamp(14px, 1.6vmin, 26px);
+    font-size: clamp(14px, 1.15vw + 0.6vh, 34px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+    color: var(--tinta);
+    background: var(--fondo);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* decoración de fondo: los 4 colores de la semana */
+  .bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bg span { position: absolute; border-radius: 50%; opacity: .10; }
+  .bg span:nth-child(1) { width: 38vmax; height: 38vmax; background: var(--morado); top: -14vmax; left: -12vmax; }
+  .bg span:nth-child(2) { width: 26vmax; height: 26vmax; background: var(--naranja); bottom: -10vmax; left: 18vw; }
+  .bg span:nth-child(3) { width: 30vmax; height: 30vmax; background: var(--turquesa); top: -10vmax; right: -8vmax; }
+  .bg span:nth-child(4) { width: 22vmax; height: 22vmax; background: var(--azul); bottom: -8vmax; right: 10vw; }
+
+  .app { position: relative; z-index: 1; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  .screen { display: none; flex: 1; min-height: 0; }
+  .screen.active { display: flex; animation: entrar .45s ease both; }
+  @keyframes entrar { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  button { font: inherit; cursor: pointer; border: 0; }
+  button:focus-visible, input:focus-visible { outline: 4px solid var(--naranja); outline-offset: 3px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+    padding: .7em 1.4em; border-radius: 999px; font-weight: 800; font-size: 1rem;
+    background: var(--fondo); color: var(--tinta); border: 3px solid var(--linea);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(43,38,69,.12); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.primario { background: var(--morado); border-color: var(--morado); color: #fff; }
+  .btn.grande { font-size: 1.35rem; padding: .8em 2em; }
+  .btn.chico { font-size: .8rem; padding: .5em 1em; border-width: 2px; }
+  .btn kbd { font-family: inherit; font-size: .7em; font-weight: 800; opacity: .65; border: 2px solid currentColor; border-radius: 6px; padding: 0 .35em; }
+
+  /* ---------- barra superior ---------- */
+  .barra {
+    display: none; align-items: center; gap: 1rem;
+    padding: .8rem 2rem; border-bottom: 2px solid var(--linea); background: rgba(255,255,255,.85);
+    backdrop-filter: blur(6px);
+  }
+  .barra.visible { display: flex; }
+  .barra img { height: 2.6rem; }
+  .barra .pareja { font-weight: 800; font-size: 1rem; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra .pareja b { color: var(--tinta); }
+  .barra .espacio { flex: 1; }
+  .marcador {
+    display: flex; align-items: center; gap: .5em; font-weight: 900; font-size: 1.15rem;
+    background: var(--tinta); color: #fff; border-radius: 999px; padding: .35em 1em;
+  }
+  .marcador .pts { font-size: 1.35em; min-width: 1.6ch; text-align: center; display: inline-block; }
+  .marcador .pts.pop { animation: pop .5s ease; }
+  @keyframes pop { 40% { transform: scale(1.6); color: var(--naranja); } }
+
+  /* ---------- inicio ---------- */
+  #inicio { align-items: center; justify-content: center; padding: 3vh 4vw; }
+  .inicio-wrap { display: grid; grid-template-columns: auto 1fr; gap: 5vw; align-items: center; max-width: 1500px; width: 100%; }
+  .inicio-wrap > img { width: clamp(180px, 26vw, 560px); }
+  .eyebrow { font-weight: 800; color: var(--turquesa); letter-spacing: .08em; text-transform: uppercase; font-size: .95rem; }
+  h1 { font-weight: 900; font-size: 3.6rem; line-height: 1.02; color: var(--morado); margin: .25em 0 .35em; }
+  h1 .o { color: var(--naranja); }
+  .lead { font-size: 1.15rem; color: var(--suave); font-weight: 700; max-width: 34em; margin-bottom: 1.4rem; }
+  .nombres { display: grid; grid-template-columns: 1fr auto 1fr; gap: .8rem; align-items: center; max-width: 36rem; margin-bottom: 1.6rem; }
+  .nombres label { display: block; font-weight: 800; font-size: .8rem; color: var(--suave); margin-bottom: .3em; }
+  .nombres input {
+    width: 100%; font: inherit; font-weight: 800; font-size: 1.1rem; color: var(--tinta);
+    padding: .6em .9em; border-radius: 14px; border: 3px solid var(--linea); background: #fff;
+  }
+  .nombres .y { font-weight: 900; font-size: 1.6rem; color: var(--naranja); padding-top: 1em; }
+  .acciones { display: flex; gap: .8rem; flex-wrap: wrap; }
+
+  /* ---------- niveles ---------- */
+  #niveles { flex-direction: column; padding: 3vh 3vw 2vh; gap: 2.5vh; }
+  .titulo-sec { text-align: center; }
+  .titulo-sec h2 { font-weight: 900; font-size: 2.6rem; color: var(--tinta); }
+  .titulo-sec p { color: var(--suave); font-weight: 700; font-size: 1.05rem; }
+  .grid-niveles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6vw; }
+  .nivel {
+    --c: var(--morado);
+    position: relative; text-align: left; color: #fff; background: var(--c);
+    border-radius: calc(var(--radio) * 1.3); padding: 1.6rem 1.4rem;
+    display: flex; flex-direction: column; gap: .5rem; overflow: hidden;
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--c) 35%, transparent);
+    transition: transform .2s ease, box-shadow .2s ease, opacity .2s;
+  }
+  .nivel::after { content: ""; position: absolute; width: 14rem; height: 14rem; border-radius: 50%; border: 2.4rem solid rgba(255,255,255,.12); right: -5rem; bottom: -5rem; }
+  .nivel:hover:not(:disabled) { transform: translateY(-6px) scale(1.01); }
+  .nivel:disabled { opacity: .45; cursor: default; }
+  .nivel .num { font-weight: 900; font-size: 5.2rem; line-height: 1; }
+  .nivel .tag { font-weight: 800; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+  .nivel .nom { font-weight: 900; font-size: 1.7rem; line-height: 1.1; }
+  .nivel .desc { font-weight: 700; font-size: 1rem; opacity: .92; }
+  .nivel .prog { margin-top: auto; display: flex; align-items: center; gap: .45rem; font-weight: 800; font-size: .9rem; position: relative; z-index: 1; }
+  .nivel .dot { width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 3px solid #fff; }
+  .nivel .dot.on { background: #fff; }
+  .nivel .tecla { position: absolute; top: 1rem; right: 1.1rem; font-weight: 900; font-size: .8rem; border: 2px solid rgba(255,255,255,.7); border-radius: 8px; padding: .05em .45em; opacity: .8; }
+  .nivel.sugerido { animation: latido 1.6s ease-in-out infinite; }
+  @keyframes latido { 50% { transform: translateY(-6px); box-shadow: 0 18px 40px color-mix(in srgb, var(--c) 55%, transparent); } }
+  .pie-niveles { display: flex; justify-content: center; gap: 1rem; }
+
+  /* ---------- pregunta ---------- */
+  #pregunta { padding: 2.4vh 3vw 2vh; gap: 2vw; }
+  .col-carta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.6vh; }
+  .carta {
+    flex: 1; min-height: 0; background: #fff; border-radius: calc(var(--radio) * 1.4);
+    box-shadow: 0 14px 40px rgba(43,38,69,.14); display: flex; flex-direction: column; overflow: hidden;
+    border: 4px solid var(--nivel); perspective: 1200px;
+  }
+  .carta-head { background: var(--nivel); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: .9rem 1.6rem; font-weight: 900; letter-spacing: .06em; font-size: 1.1rem; text-transform: uppercase; }
+  .carta-head .n { background: #fff; color: var(--nivel); border-radius: 999px; padding: .1em .8em; letter-spacing: 0; }
+  .carta-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 3rem; position: relative; }
+  .carta-body .q { font-weight: 900; font-size: 3.4rem; line-height: 1.15; text-align: center; text-wrap: balance; }
+  .carta-body .q.largo { font-size: 2.8rem; }
+  .flip { animation: flip .6s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes flip { from { transform: rotateX(-80deg) translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .turno {
+    background: var(--fondo2); border-radius: var(--radio); padding: 1.1rem 1.6rem;
+    display: flex; align-items: center; gap: 1.4rem; min-height: 6.2rem;
+  }
+  .turno .badge { flex: none; font-weight: 900; color: #fff; background: var(--naranja); border-radius: 999px; padding: .35em 1em; font-size: 1.05rem; }
+  .turno .badge.ytu { background: var(--turquesa); animation: pop .6s ease; }
+  .turno .txt { flex: 1; min-width: 12em; font-weight: 800; font-size: 1.2rem; line-height: 1.25; }
+  .turno .btn.grande { font-size: 1.1rem; padding: .75em 1.4em; }
+  .turno .txt b { color: var(--nivel); }
+  .turno .botones { display: flex; gap: .7rem; flex: none; }
+  .btn.si { background: var(--turquesa); border-color: var(--turquesa); color: #fff; }
+  .btn.no { background: #fff; }
+  .btn.sig { background: var(--nivel); border-color: var(--nivel); color: #fff; }
+
+  .col-lado { width: clamp(240px, 22vw, 520px); flex: none; display: flex; flex-direction: column; gap: 1.2rem; font-size: .85rem; }
+  .col-lado .btn { font-size: .85rem; padding: .65em 1.1em; }
+  .panel { background: #fff; border: 3px solid var(--linea); border-radius: var(--radio); padding: 1.1rem 1.2rem; }
+  .panel h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--suave); font-weight: 900; margin-bottom: .6rem; }
+  .mini-niveles { display: grid; gap: .5rem; }
+  .mini { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: .9rem; }
+  .mini .sw { width: 1.4rem; height: 1.4rem; border-radius: 6px; flex: none; }
+  .mini .cnt { margin-left: auto; color: var(--suave); }
+  .mini.actual { color: var(--nivel); }
+  .lado-btns { display: grid; gap: .6rem; }
+  .lado-btns .btn { width: 100%; justify-content: flex-start; }
+  .lado-btns .btn kbd { margin-left: auto; }
+
+  /* ---------- final ---------- */
+  #final { align-items: center; justify-content: center; text-align: center; padding: 4vh 4vw; }
+  .final-wrap { max-width: 1100px; }
+  .final-wrap .eyebrow { margin-bottom: .4rem; }
+  .final-nombres { font-weight: 900; font-size: 2.2rem; color: var(--tinta); }
+  .score-grande { font-weight: 900; font-size: 10rem; line-height: 1; color: var(--morado); margin: .1em 0; }
+  .score-grande small { font-size: .35em; color: var(--gris); }
+  .final-msg { display: inline-block; font-weight: 900; font-size: 2rem; color: #fff; background: var(--naranja); border-radius: 999px; padding: .3em 1.2em; margin-bottom: .8rem; }
+  .final-sub { font-weight: 700; color: var(--suave); font-size: 1.15rem; margin-bottom: 1.8rem; }
+
+  /* ---------- modales ---------- */
+  .modal { position: fixed; inset: 0; z-index: 10; background: rgba(43,38,69,.55); display: none; align-items: center; justify-content: center; padding: 3vh 3vw; }
+  .modal.open { display: flex; animation: entrar .25s ease both; }
+  .modal-box { background: #fff; border-radius: calc(var(--radio) * 1.3); max-width: 1200px; width: 100%; max-height: 92vh; overflow: auto; padding: 2rem 2.4rem; }
+  .modal-box h2 { font-weight: 900; font-size: 2rem; color: var(--morado); margin-bottom: 1rem; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: .8rem; margin-top: 1.4rem; flex-wrap: wrap; }
+  .reglas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; list-style: none; padding: 0; counter-reset: r; }
+  .reglas li { counter-increment: r; background: var(--fondo2); border-radius: var(--radio); padding: .9rem 1.1rem .9rem 3.4rem; position: relative; font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+  .reglas li::before { content: counter(r); position: absolute; left: .9rem; top: .8rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--morado); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: .9rem; }
+  .reglas li:nth-child(4n+2)::before { background: var(--naranja); }
+  .reglas li:nth-child(4n+3)::before { background: var(--turquesa); }
+  .reglas li:nth-child(4n+4)::before { background: var(--azul); }
+  .atajos { margin-top: 1.2rem; color: var(--suave); font-weight: 700; font-size: .85rem; }
+  .atajos kbd { font-family: inherit; font-weight: 900; border: 2px solid var(--linea); border-radius: 6px; padding: 0 .4em; color: var(--tinta); }
+  table.rank { width: 100%; border-collapse: collapse; font-weight: 700; font-size: 1.05rem; }
+  table.rank th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); padding: .5rem .8rem; border-bottom: 3px solid var(--linea); }
+  table.rank td { padding: .6rem .8rem; border-bottom: 2px solid var(--linea); }
+  table.rank td.pos { font-weight: 900; color: var(--morado); width: 3rem; }
+  table.rank tr:first-child td.pos { color: var(--naranja); }
+  table.rank td.pts { font-weight: 900; text-align: right; }
+  .vacio { color: var(--suave); font-weight: 700; padding: 1rem 0; }
+  .confirm-txt { font-weight: 700; font-size: 1.15rem; color: var(--suave); }
+
+  /* confeti */
+  .confeti { position: fixed; top: 50%; left: 50%; width: .8rem; height: 1.1rem; border-radius: 3px; z-index: 20; pointer-events: none; animation: confeti 1.2s cubic-bezier(.15,.7,.3,1) forwards; }
+  @keyframes confeti { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+
+  .toast { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); background: var(--tinta); color: #fff; font-weight: 800; padding: .6em 1.4em; border-radius: 999px; z-index: 30; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  /* pantallas pequeñas (celular / laptop chica) */
+  @media (max-width: 900px) {
+    :root { font-size: 15px; }
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .inicio-wrap { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    .inicio-wrap > img { width: 55vw; }
+    h1 { font-size: 2.4rem; }
+    .nombres { grid-template-columns: 1fr; text-align: left; width: 100%; }
+    .nombres .y { display: none; }
+    .acciones { justify-content: center; }
+    .grid-niveles { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .nivel .num { font-size: 3rem; }
+    #pregunta { flex-direction: column; padding: 16px; }
+    .col-lado { width: 100%; }
+    .carta-body { padding: 1.5rem; min-height: 40vh; }
+    .carta-body .q, .carta-body .q.largo { font-size: 1.8rem; }
+    .turno { flex-direction: column; align-items: stretch; text-align: center; }
+    .turno .botones { justify-content: center; flex-wrap: wrap; }
+    .barra { padding: .6rem 16px; flex-wrap: wrap; }
+    .barra .pareja { display: none; }
+    .reglas { grid-template-columns: 1fr; }
+    .score-grande { font-size: 6rem; }
+    .modal-box { padding: 1.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<div class="app">
+  <!-- barra superior (visible durante el juego) -->
+  <header class="barra" id="barra">
+    <img src="logo-crei.png" alt="CREI · Cultura que nos mueve">
+    <div class="pareja" id="barraPareja"></div>
+    <div class="espacio"></div>
+    <div class="marcador" aria-live="polite">Aciertos <span class="pts" id="pts">0</span><span style="opacity:.6">/ <span id="ptsMax">16</span></span></div>
+    <button class="btn chico" data-accion="reglas">Reglas</button>
+    <button class="btn chico" data-accion="pantalla" title="Pantalla completa (F)">⛶ Pantalla completa</button>
+  </header>
+
+  <!-- 1. INICIO -->
+  <section class="screen active" id="inicio">
+    <div class="inicio-wrap">
+      <img src="logo-crei.png" alt="CREI · Cultura que nos mueve">
+      <div>
+        <div class="eyebrow">Estación Compañerismo · Semana de la Cultura</div>
+        <h1>¿Qué tanto me <span class="o">conoces</span>?</h1>
+        <p class="lead">Un juego en parejas: adivina lo que responderá tu compañero/a. Cuatro niveles, de lo más ligero a lo más profundo.</p>
+        <div class="nombres">
+          <div><label for="n1">Persona 1</label><input id="n1" maxlength="20" placeholder="Nombre" autocomplete="off"></div>
+          <div class="y">&amp;</div>
+          <div><label for="n2">Persona 2</label><input id="n2" maxlength="20" placeholder="Nombre" autocomplete="off"></div>
+        </div>
+        <div class="acciones">
+          <button class="btn primario grande" data-accion="empezar">¡Empezar!</button>
+          <button class="btn" data-accion="reglas">Cómo se juega</button>
+          <button class="btn" data-accion="ranking">🏆 Ranking</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. NIVELES -->
+  <section class="screen" id="niveles">
+    <div class="titulo-sec">
+      <h2>Elige un nivel</h2>
+      <p id="nivelesSub">Jueguen 2 tarjetas por nivel. ¡Cada nivel es más profundo!</p>
+    </div>
+    <div class="grid-niveles" id="gridNiveles"></div>
+    <div class="pie-niveles">
+      <button class="btn" data-accion="terminar" id="btnTerminar">🏁 Terminar y ver resultado</button>
+      <button class="btn" data-accion="reiniciar">⟲ Reiniciar</button>
+    </div>
+  </section>
+
+  <!-- 3. PREGUNTA -->
+  <section class="screen" id="pregunta">
+    <div class="col-carta">
+      <article class="carta" id="carta">
+        <div class="carta-head"><span id="cartaNivel">Nivel</span><span class="n" id="cartaNum">Tarjeta 1</span></div>
+        <div class="carta-body"><p class="q" id="cartaQ"></p></div>
+      </article>
+      <div class="turno" id="turno" aria-live="polite"></div>
+    </div>
+    <aside class="col-lado">
+      <div class="panel">
+        <h3>Progreso</h3>
+        <div class="mini-niveles" id="miniNiveles"></div>
+      </div>
+      <div class="lado-btns">
+        <button class="btn" data-accion="cambiar" id="btnCambiar">🔄 Cambiar pregunta <kbd>C</kbd></button>
+        <button class="btn" data-accion="aNiveles">↩ Elegir nivel <kbd>L</kbd></button>
+        <button class="btn" data-accion="reiniciar">⟲ Reiniciar <kbd>R</kbd></button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 4. FINAL -->
+  <section class="screen" id="final">
+    <div class="final-wrap">
+      <div class="eyebrow">Resultado de la pareja</div>
+      <div class="final-nombres" id="finalNombres"></div>
+      <div class="score-grande"><span id="finalPts">0</span> <small>/ <span id="finalMax">16</span></small></div>
+      <div class="final-msg" id="finalMsg"></div>
+      <p class="final-sub" id="finalSub"></p>
+      <div class="acciones" style="justify-content:center">
+        <button class="btn primario grande" data-accion="nuevaPareja">Nueva pareja</button>
+        <button class="btn" data-accion="ranking">🏆 Ver ranking</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: reglas -->
+<div class="modal" id="mReglas" role="dialog" aria-modal="true" aria-labelledby="tReglas">
+  <div class="modal-box">
+    <h2 id="tReglas">Cómo se juega</h2>
+    <ol class="reglas">
+      <li>Formen parejas, ¡mejor si es con alguien con quien no trabajas todos los días!</li>
+      <li>Elijan un nivel en la pantalla. Empiecen por el Nivel 1.</li>
+      <li>Lean la pregunta en voz alta. Una persona responde sobre sí misma; antes, su compañero/a intenta adivinar.</li>
+      <li>¿Adivinó? Toquen «¡Adivinó!» y la pareja suma 1 punto.</li>
+      <li>¿Y tú? Con la misma pregunta cambian los roles: ahora adivina el otro.</li>
+      <li>Jueguen 2 tarjetas por nivel, del 1 al 4. Si una pregunta ya salió o no les acomoda, usen «Cambiar pregunta».</li>
+      <li>Al final verán su puntaje (máximo 16) y quedará guardado en el ranking. ¡La pareja con más aciertos gana!</li>
+      <li>¿Empate? Desempaten con una pregunta del Nivel 4. Y recuerden: lo importante es conocerse más.</li>
+    </ol>
+    <p class="atajos">Atajos de teclado: <kbd>1</kbd>–<kbd>4</kbd> elegir nivel · <kbd>A</kbd> adivinó · <kbd>N</kbd> no adivinó · <kbd>C</kbd> cambiar pregunta · <kbd>Enter</kbd> continuar · <kbd>L</kbd> niveles · <kbd>R</kbd> reiniciar · <kbd>F</kbd> pantalla completa</p>
+    <div class="modal-foot"><button class="btn primario" data-accion="cerrar">Entendido</button></div>
+  </div>
+</div>
+
+<!-- MODAL: ranking -->
+<div class="modal" id="mRanking" role="dialog" aria-modal="true" aria-labelledby="tRanking">
+  <div class="modal-box">
+    <h2 id="tRanking">🏆 Ranking de parejas</h2>
+    <div id="rankBody"></div>
+    <div class="modal-foot">
+      <button class="btn chico" data-accion="borrarRanking">Borrar ranking</button>
+      <button class="btn primario" data-accion="cerrar">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: confirmación -->
+<div class="modal" id="mConfirm" role="dialog" aria-modal="true" aria-labelledby="tConfirm">
+  <div class="modal-box" style="max-width:640px">
+    <h2 id="tConfirm">¿Reiniciar?</h2>
+    <p class="confirm-txt" id="confirmTxt"></p>
+    <div class="modal-foot">
+      <button class="btn" data-accion="cerrar">Cancelar</button>
+      <button class="btn primario" id="confirmOk">Sí, reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN — puedes editar las preguntas aquí
+   ========================================================= */
+const TARJETAS_POR_NIVEL = 2;
+
+const NIVELES = [
+  { id: 1, nombre: "Rompehielos", desc: "Gustos y costumbres", color: "#5B4F9C", preguntas: [
+    "¿Café, té o infusión para empezar el día?",
+    "¿Cuál es tu comida favorita?",
+    "¿Playa, campo o ciudad para unas vacaciones?",
+    "¿Qué es lo primero que haces al llegar a la oficina?",
+    "¿Eres más de madrugar o de trasnochar?",
+    "¿Qué snack nunca falta en tu escritorio o mochila?",
+    "¿Perros, gatos o ninguno?",
+    "¿Qué tipo de música escuchas para concentrarte?",
+    "¿Cuál es tu postre favorito?",
+    "¿Serie, película o libro para un domingo libre?",
+    "¿Pizza, hamburguesa o pollo a la brasa?",
+    "¿Prefieres el frío o el calor?",
+    "¿Qué deporte te gusta ver o practicar?",
+    "¿Dulce o salado?",
+    "¿Ceviche, lomo saltado o ají de gallina?",
+    "¿Qué app es la que más usas en tu celular?"
+  ]},
+  { id: 2, nombre: "Mi historia", desc: "Pasado, origen y anécdotas", color: "#EF8115", preguntas: [
+    "¿En qué ciudad o pueblo creciste?",
+    "¿Cuál fue tu primer trabajo?",
+    "¿Qué querías ser de grande cuando eras niño/a?",
+    "¿Cuál era tu curso favorito en el colegio?",
+    "¿Cuál es el mejor viaje que has hecho?",
+    "¿En qué año entraste a la empresa?",
+    "¿Cuál era tu dibujo animado favorito de niño/a?",
+    "¿Cuántos hermanos tienes?",
+    "¿Cuál fue tu primera mascota?",
+    "En el colegio, ¿eras de los de adelante o de los de atrás?",
+    "¿Qué carrera o especialidad estudiaste?",
+    "¿Eras más de números o de letras en el colegio?",
+    "De niño/a, ¿playa o piscina?",
+    "¿Alguna vez te rompiste un hueso?",
+    "¿Cuál es la anécdota más graciosa que te ha pasado en el trabajo?",
+    "¿Cuál es el mejor consejo que te han dado?"
+  ]},
+  { id: 3, nombre: "Lo que me mueve", desc: "Motivaciones, valores y hobbies", color: "#22B1BD", preguntas: [
+    "¿Qué es lo que más disfrutas de tu trabajo?",
+    "¿Qué te pone de buen humor un lunes por la mañana?",
+    "¿Qué haces para desconectarte después de un día difícil?",
+    "¿Qué valor es el más importante para ti en un equipo?",
+    "¿Qué te motiva a dar lo mejor cada día?",
+    "¿A quién admiras y por qué?",
+    "¿Cuál es tu hobby favorito?",
+    "¿Qué pequeño gesto de un compañero te alegra el día?",
+    "¿Qué te hace sentir orgulloso/a de tu trabajo?",
+    "¿Prefieres trabajar en equipo o de forma independiente?",
+    "¿Con qué actividad pierdes la noción del tiempo?",
+    "¿Cuál es tu forma favorita de celebrar un logro?",
+    "¿Qué es lo que más te cuesta en el trabajo?",
+    "¿Qué tema o causa te apasiona?",
+    "¿Con qué palabra te describirían tus amigos?",
+    "¿Qué te gustaría que tus compañeros supieran de ti?"
+  ]},
+  { id: 4, nombre: "Mis sueños", desc: "Metas, deseos y futuro", color: "#1E70B7", preguntas: [
+    "¿Qué lugar del mundo sueñas conocer?",
+    "¿Qué te gustaría aprender este año?",
+    "Si ganaras la lotería, ¿qué es lo primero que harías?",
+    "¿Dónde te ves en 5 años?",
+    "¿Qué meta personal quieres cumplir en los próximos 12 meses?",
+    "Si pudieras tener cualquier otro trabajo por un día, ¿cuál sería?",
+    "¿Qué aventura está en tu lista de pendientes?",
+    "¿Qué proyecto te gustaría liderar algún día?",
+    "¿Qué deporte o actividad te gustaría empezar?",
+    "¿Qué superpoder elegirías para tu día a día?",
+    "¿Cómo sería tu día perfecto?",
+    "¿Qué negocio pondrías si pudieras?",
+    "¿Qué idioma o instrumento te gustaría dominar?",
+    "¿Qué sueño de infancia aún quieres cumplir?",
+    "¿Qué lugar del Perú te falta conocer?",
+    "¿Qué huella te gustaría dejar en tu equipo?"
+  ]}
+];
+
+/* =========================================================
+   ALMACENAMIENTO (solo en este navegador)
+   ========================================================= */
+const LS = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* Mazos: cola barajada por nivel. Se saca la de arriba y vuelve al fondo,
+   así no se repiten preguntas entre parejas hasta agotar las 16. */
+function barajar(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let mazos = LS.get("qtmc-mazos", null);
+function mazosValidos(m) { return m && NIVELES.every(n => Array.isArray(m[n.id]) && m[n.id].length === n.preguntas.length); }
+if (!mazosValidos(mazos)) { mazos = {}; NIVELES.forEach(n => mazos[n.id] = barajar(n.preguntas.map((_, i) => i))); LS.set("qtmc-mazos", mazos); }
+function sacar(nivelId) { const q = mazos[nivelId]; const i = q.shift(); q.push(i); LS.set("qtmc-mazos", mazos); return i; }
+
+/* =========================================================
+   ESTADO DE LA PARTIDA
+   ========================================================= */
+let st;
+function nuevoEstado() {
+  return { p1: "Persona 1", p2: "Persona 2", pts: 0, jugadas: {1:0,2:0,3:0,4:0}, tarjeta: 0,
+           nivel: null, qIdx: null, fase: 0, lector: 0, ptsCarta: 0, guardado: false };
+}
+st = nuevoEstado();
+
+const $ = s => document.querySelector(s);
+const nombre = i => i === 0 ? st.p1 : st.p2;
+const nivelDe = id => NIVELES.find(n => n.id === id);
+const maxPts = () => NIVELES.length * TARJETAS_POR_NIVEL * 2;
+const totalJugadas = () => Object.values(st.jugadas).reduce((a, b) => a + b, 0);
+
+function mostrar(id) {
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  $("#barra").classList.toggle("visible", id === "niveles" || id === "pregunta");
+  actual = id;
+}
+let actual = "inicio";
+
+function pintarMarcador(animar) {
+  $("#pts").textContent = st.pts;
+  $("#ptsMax").textContent = maxPts();
+  if (animar) { const e = $("#pts"); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }
+  const bp = $("#barraPareja"); bp.textContent = "";
+  const b1 = document.createElement("b"); b1.textContent = st.p1;
+  const b2 = document.createElement("b"); b2.textContent = st.p2;
+  bp.append(b1, " & ", b2);
+}
+
+/* ---------- pantalla de niveles ---------- */
+function siguienteNivelSugerido() { const n = NIVELES.find(n => st.jugadas[n.id] < TARJETAS_POR_NIVEL); return n ? n.id : null; }
+
+function pintarNiveles() {
+  const g = $("#gridNiveles"); g.innerHTML = "";
+  const sug = siguienteNivelSugerido();
+  NIVELES.forEach(n => {
+    const hechas = st.jugadas[n.id], completo = hechas >= TARJETAS_POR_NIVEL;
+    const b = document.createElement("button");
+    b.className = "nivel" + (n.id === sug ? " sugerido" : "");
+    b.style.setProperty("--c", n.color);
+    b.disabled = completo;
+    b.setAttribute("aria-label", `Nivel ${n.id}: ${n.nombre}`);
+    b.innerHTML = `<span class="tecla">${n.id}</span><span class="tag">Nivel</span><span class="num">${n.id}</span>
+      <span class="nom"></span><span class="desc"></span>
+      <span class="prog">${Array.from({length: TARJETAS_POR_NIVEL}, (_, i) => `<span class="dot ${i < hechas ? "on" : ""}"></span>`).join("")}
+      <span>${completo ? "¡Completado!" : `${hechas} de ${TARJETAS_POR_NIVEL} tarjetas`}</span></span>`;
+    b.querySelector(".nom").textContent = n.nombre;
+    b.querySelector(".desc").textContent = n.desc;
+    b.addEventListener("click", () => elegirNivel(n.id));
+    g.appendChild(b);
+  });
+  $("#btnTerminar").disabled = totalJugadas() === 0;
+  $("#nivelesSub").textContent = sug
+    ? `Jueguen ${TARJETAS_POR_NIVEL} tarjetas por nivel. Les sugerimos el Nivel ${sug}.`
+    : "¡Completaron todos los niveles!";
+}
+
+function irNiveles() {
+  if (actual === "pregunta" && st.fase === 1) return aviso("Primero terminen el turno «¿Y tú?»");
+  if (!siguienteNivelSugerido()) return terminar();
+  pintarNiveles(); pintarMarcador(); mostrar("niveles");
+}
+
+/* ---------- pantalla de pregunta ---------- */
+function elegirNivel(id) {
+  if (st.jugadas[id] >= TARJETAS_POR_NIVEL) return;
+  st.nivel = id; st.qIdx = sacar(id); st.fase = 0; st.ptsCarta = 0;
+  st.lector = totalJugadas() % 2; // alterna quién responde primero
+  pintarPregunta(true); mostrar("pregunta");
+}
+
+function pintarPregunta(flip) {
+  const n = nivelDe(st.nivel);
+  document.documentElement.style.setProperty("--nivel", n.color);
+  $("#cartaNivel").textContent = `Nivel ${n.id} · ${n.nombre}`;
+  $("#cartaNum").textContent = `Tarjeta ${totalJugadas() + 1}`;
+  const q = $("#cartaQ"); q.textContent = n.preguntas[st.qIdx];
+  q.classList.toggle("largo", q.textContent.length > 52);
+  if (flip) { const c = $(".carta-body"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); }
+  pintarTurno(); pintarMini(); pintarMarcador();
+}
+
+function pintarTurno() {
+  const t = $("#turno"); t.innerHTML = "";
+  const responde = st.fase === 0 ? st.lector : 1 - st.lector;
+  const adivina = 1 - responde;
+  $("#btnCambiar").disabled = st.fase !== 0;
+
+  if (st.fase < 2) {
+    const badge = document.createElement("span");
+    badge.className = "badge" + (st.fase === 1 ? " ytu" : "");
+    badge.textContent = st.fase === 0 ? "Turno 1" : "¿Y tú?";
+    const txt = document.createElement("div"); txt.className = "txt";
+    const bA = document.createElement("b"); bA.textContent = nombre(adivina);
+    const bR = document.createElement("b"); bR.textContent = nombre(responde);
+    txt.append(bA, " adivina qué responderá ", bR, ". Luego ", bR.cloneNode(true), " responde.");
+    const bt = document.createElement("div"); bt.className = "botones";
+    bt.innerHTML = `<button class="btn si grande" data-accion="si">✓ ¡Adivinó! <kbd>A</kbd></button>
+                    <button class="btn no grande" data-accion="no">✗ No adivinó <kbd>N</kbd></button>`;
+    t.append(badge, txt, bt);
+  } else {
+    const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = `+${st.ptsCarta}`;
+    badge.style.background = st.ptsCarta ? "var(--turquesa)" : "var(--gris)";
+    const txt = document.createElement("div"); txt.className = "txt";
+    txt.textContent = st.ptsCarta === 2 ? "¡Ambos acertaron! Están conectados." :
+                      st.ptsCarta === 1 ? "¡Un acierto! Van muy bien." :
+                      "Esta vez no… ¡pregúntense el porqué!";
+    const bt = document.createElement("div"); bt.className = "botones";
+    const sigNivel = st.jugadas[st.nivel] < TARJETAS_POR_NIVEL;
+    const quedan = siguienteNivelSugerido();
+    let etiqueta = "Siguiente tarjeta";
+    if (!sigNivel) etiqueta = quedan ? "Elegir siguiente nivel" : "Ver resultado";
+    bt.innerHTML = `<button class="btn sig grande" data-accion="continuar">${etiqueta} → <kbd>Enter</kbd></button>`;
+    t.append(badge, txt, bt);
+  }
+}
+
+function pintarMini() {
+  const m = $("#miniNiveles"); m.innerHTML = "";
+  NIVELES.forEach(n => {
+    const d = document.createElement("div"); d.className = "mini" + (n.id === st.nivel ? " actual" : "");
+    d.innerHTML = `<span class="sw" style="background:${n.color}"></span><span></span><span class="cnt">${st.jugadas[n.id]}/${TARJETAS_POR_NIVEL}</span>`;
+    d.children[1].textContent = `${n.id} · ${n.nombre}`;
+    m.appendChild(d);
+  });
+}
+
+function responder(acerto) {
+  if (actual !== "pregunta" || st.fase > 1) return;
+  if (acerto) { st.pts++; st.ptsCarta++; confeti(); pintarMarcador(true); }
+  st.fase++;
+  if (st.fase === 2) { st.jugadas[st.nivel]++; pintarMini(); }
+  pintarTurno();
+}
+
+function cambiar() {
+  if (actual !== "pregunta" || st.fase !== 0) return;
+  st.qIdx = sacar(st.nivel); pintarPregunta(true); aviso("Nueva pregunta");
+}
+
+function continuar() {
+  if (actual !== "pregunta" || st.fase !== 2) return;
+  if (st.jugadas[st.nivel] < TARJETAS_POR_NIVEL) elegirNivel(st.nivel);
+  else irNiveles();
+}
+
+/* ---------- final y ranking ---------- */
+function terminar() {
+  const max = totalJugadas() * 2 || maxPts();
+  const r = st.pts / max;
+  $("#finalNombres").textContent = `${st.p1} & ${st.p2}`;
+  $("#finalPts").textContent = st.pts; $("#finalMax").textContent = max;
+  $("#finalMsg").textContent = r >= 0.8 ? "¡Almas gemelas!" : r >= 0.5 ? "¡Buen equipo!" : "¡A conocerse más!";
+  $("#finalMsg").style.background = r >= 0.8 ? "var(--morado)" : r >= 0.5 ? "var(--turquesa)" : "var(--naranja)";
+  if (!st.guardado && totalJugadas() > 0) {
+    const rk = LS.get("qtmc-ranking", []);
+    rk.push({ pareja: `${st.p1} & ${st.p2}`, pts: st.pts, max, fecha: new Date().toISOString() });
+    LS.set("qtmc-ranking", rk); st.guardado = true;
+  }
+  const pos = ranking().findIndex(x => x.pareja === `${st.p1} & ${st.p2}` && x.pts === st.pts) + 1;
+  $("#finalSub").textContent = pos ? `Van en el puesto ${pos} del ranking. Lo importante: ¡ahora se conocen un poco más!` : "";
+  mostrar("final");
+  for (let i = 0; i < 4; i++) setTimeout(() => confeti(40), i * 300);
+}
+
+function ranking() { return LS.get("qtmc-ranking", []).slice().sort((a, b) => b.pts - a.pts || new Date(a.fecha) - new Date(b.fecha)); }
+
+function pintarRanking() {
+  const rk = ranking(), cont = $("#rankBody"); cont.innerHTML = "";
+  if (!rk.length) { cont.innerHTML = `<p class="vacio">Aún no hay parejas registradas. ¡Sean los primeros!</p>`; return; }
+  const t = document.createElement("table"); t.className = "rank";
+  t.innerHTML = `<thead><tr><th>#</th><th>Pareja</th><th>Hora</th><th style="text-align:right">Aciertos</th></tr></thead><tbody></tbody>`;
+  const tb = t.querySelector("tbody");
+  let lugar = 0, previo = null;
+  rk.forEach((x, i) => {
+    if (x.pts !== previo) { lugar = i + 1; previo = x.pts; }
+    const tr = document.createElement("tr");
+    const d = new Date(x.fecha);
+    tr.innerHTML = `<td class="pos">${lugar}</td><td></td><td></td><td class="pts">${x.pts} / ${x.max}</td>`;
+    tr.children[1].textContent = x.pareja;
+    tr.children[2].textContent = d.toLocaleDateString("es-PE", { day: "2-digit", month: "short" }) + " · " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+    tb.appendChild(tr);
+  });
+  cont.appendChild(t);
+}
+
+/* ---------- utilidades ---------- */
+function abrir(id) { document.querySelectorAll(".modal").forEach(m => m.classList.remove("open")); $(id).classList.add("open"); }
+function cerrar() { document.querySelectorAll(".modal").forEach(m => m.classList.remove("open")); }
+function modalAbierto() { return !!document.querySelector(".modal.open"); }
+
+let confirmar = null;
+function pedirConfirmacion(titulo, texto, okTxt, fn) {
+  $("#tConfirm").textContent = titulo; $("#confirmTxt").textContent = texto; $("#confirmOk").textContent = okTxt;
+  confirmar = fn; abrir("#mConfirm"); $("#confirmOk").focus();
+}
+$("#confirmOk").addEventListener("click", () => { const f = confirmar; cerrar(); if (f) f(); });
+
+function reiniciar() {
+  pedirConfirmacion("¿Reiniciar la partida?", "Se borrará el puntaje de esta pareja y volverán a la pantalla de inicio. El ranking no se borra.", "Sí, reiniciar", () => {
+    st = nuevoEstado(); $("#n1").value = ""; $("#n2").value = ""; mostrar("inicio"); $("#n1").focus();
+  });
+}
+
+function aviso(txt) { const t = $("#toast"); t.textContent = txt; t.classList.add("show"); clearTimeout(aviso._t); aviso._t = setTimeout(() => t.classList.remove("show"), 1400); }
+
+const COLORES = ["#5B4F9C", "#EF8115", "#22B1BD", "#1E70B7"];
+function confeti(n = 26) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span"); s.className = "confeti";
+    const ang = Math.random() * Math.PI * 2, dist = 20 + Math.random() * 40;
+    s.style.background = COLORES[i % 4];
+    s.style.setProperty("--dx", `${Math.cos(ang) * dist}vw`);
+    s.style.setProperty("--dy", `${Math.sin(ang) * dist}vh`);
+    s.style.setProperty("--rot", `${Math.random() * 720 - 360}deg`);
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1300);
+  }
+}
+
+function pantallaCompleta() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.();
+}
+
+function empezar() {
+  st = nuevoEstado();
+  st.p1 = $("#n1").value.trim() || "Persona 1";
+  st.p2 = $("#n2").value.trim() || "Persona 2";
+  irNiveles();
+}
+
+/* ---------- eventos ---------- */
+const ACCIONES = {
+  empezar, reiniciar, cambiar, continuar, terminar,
+  si: () => responder(true), no: () => responder(false),
+  aNiveles: irNiveles,
+  nuevaPareja: () => { st = nuevoEstado(); $("#n1").value = ""; $("#n2").value = ""; mostrar("inicio"); $("#n1").focus(); },
+  reglas: () => abrir("#mReglas"),
+  ranking: () => { pintarRanking(); abrir("#mRanking"); },
+  borrarRanking: () => pedirConfirmacion("¿Borrar el ranking?", "Se eliminarán todas las parejas registradas en este navegador. No se puede deshacer.", "Sí, borrar", () => { LS.set("qtmc-ranking", []); aviso("Ranking borrado"); }),
+  cerrar, pantalla: pantallaCompleta
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-accion]"); if (!b || b.disabled) return;
+  const f = ACCIONES[b.dataset.accion]; if (f) f();
+});
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) cerrar(); }));
+["#n1", "#n2"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); s === "#n1" ? $("#n2").focus() : empezar(); } }));
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input")) return;
+  const k = e.key.toLowerCase();
+  if (e.target.matches("button") && (k === "enter" || k === " ")) return; // el botón enfocado ya hace su clic
+  if (k === "escape") return cerrar();
+  if (k === "f") return pantallaCompleta();
+  if (modalAbierto()) return;
+  if (actual === "niveles" && ["1","2","3","4"].includes(k)) return elegirNivel(+k);
+  if (actual === "pregunta") {
+    if (k === "a") return responder(true);
+    if (k === "n") return responder(false);
+    if (k === "c") return cambiar();
+    if (k === "l") return irNiveles();
+    if (k === "enter" || k === " ") { e.preventDefault(); return continuar(); }
+  }
+  if (k === "r" && actual !== "inicio") return reiniciar();
+});
+</script>
+</body>
+</html>
