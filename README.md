@@ -20,3 +20,4 @@ Abrir `index.html` y modificar la lista `NIVELES` al inicio del `<script>`.
 `TARJETAS_POR_NIVEL` define cuántas tarjetas se juegan por nivel.
 
 > El ranking y el orden de las preguntas se guardan solo en el navegador del equipo que proyecta.
+Semana de cultura 
