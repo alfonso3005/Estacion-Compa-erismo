@@ -3,173 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¿Qué tanto me conoces? · v2</title>
+<title>¿Qué tanto me conoces? · v3</title>
 <meta name="description" content="Dinámica de compañerismo · Semana de la Cultura CREI">
 <link rel="icon" href="logo-crei.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --morado: #5B4F9C;
     --naranja: #EF8115;
     --turquesa: #22B1BD;
     --azul: #1E70B7;
-    --gris: #9A98A6;
-    --tinta: #2B2645;
-    --suave: #74718A;
-    --linea: #ECEAF3;
-    --fondo: #FFFFFF;
-    --c: var(--morado);              /* color del nivel actual */
-    --pA: var(--morado);             /* color persona 1 */
-    --pB: var(--naranja);            /* color persona 2 */
+    --verde: #1FA37A;
+    --tinta: #26223F;
+    --texto: #4A4763;
+    --suave: #85829A;
+    --linea: #E6E3F0;
+    --fondo: #F5F3FA;           /* lavanda muy suave en lugar de blanco puro */
+    --c: var(--morado);         /* color del nivel actual */
+    --cOsc: #463C80;            /* versión oscura del nivel (degradado) */
+    --pA: var(--morado);
+    --pB: var(--naranja);
     font-size: clamp(15px, 0.9vw + 0.75vh, 30px);
   }
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
   body {
-    font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
-    color: var(--tinta); background: var(--fondo);
+    font-family: "Nunito", "Segoe UI", system-ui, sans-serif; font-weight: 600;
+    color: var(--texto); background: var(--fondo);
     -webkit-font-smoothing: antialiased; overflow: hidden;
   }
   button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
   button:focus-visible, input:focus-visible { outline: 4px solid var(--naranja); outline-offset: 3px; }
 
   .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 4vh 5vw; text-align: center; }
-  .screen.active { display: flex; animation: aparecer .5s ease both; }
-  @keyframes aparecer { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .screen.active { display: flex; animation: aparecer .45s ease both; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-  /* botones */
+  /* ----- botones ----- */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5em;
-    font-weight: 900; font-size: 1.25rem; padding: .85em 2.2em; border-radius: 999px;
-    background: var(--c); color: #fff; transition: transform .15s ease, box-shadow .15s ease, filter .15s;
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--c) 35%, transparent);
+    font-weight: 800; font-size: 1.2rem; padding: .8em 2.1em; border-radius: 999px;
+    background: var(--c); color: #fff; transition: transform .15s ease, filter .15s, box-shadow .15s;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 30%, transparent);
   }
-  .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
   .btn:active { transform: translateY(1px); }
-  .btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
-  .btn.claro { background: #fff; color: var(--tinta); border: 3px solid var(--linea); box-shadow: none; }
-  .link { font-weight: 800; color: var(--suave); text-decoration: underline; text-underline-offset: 4px; font-size: .95rem; }
-  .link:hover { color: var(--tinta); }
-  .fin-dia { position: absolute; bottom: 2.4vh; right: 2vw; display: flex; gap: 1.6rem; }
-  .fin-dia .link { font-size: .85rem; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.claro { background: #fff; color: var(--tinta); border: 2px solid var(--linea); box-shadow: none; }
+  /* botón discreto tipo "píldora fantasma" (reemplaza los enlaces subrayados) */
+  .ghost {
+    display: inline-flex; align-items: center; gap: .45em; font-weight: 700; font-size: .9rem; color: var(--texto);
+    padding: .55em 1.1em; border-radius: 999px; background: #fff; border: 2px solid var(--linea); transition: border-color .15s, color .15s;
+  }
+  .ghost:hover:not(:disabled) { border-color: var(--suave); color: var(--tinta); }
+  .ghost:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ----- tipografía ----- */
+  h1 { font-weight: 900; font-size: 3.6rem; line-height: 1.05; color: var(--morado); }
+  h1 span { color: var(--naranja); }
+  h2 { font-weight: 800; font-size: 2.8rem; color: var(--tinta); line-height: 1.1; }
+  .sub { font-weight: 600; color: var(--suave); font-size: 1.2rem; margin-top: .5em; }
 
   /* ---------- 1. bienvenida ---------- */
-  #bienvenida img { width: clamp(150px, 16vw, 360px); margin-bottom: 2.5vh; }
-  h1 { font-weight: 900; font-size: 3.8rem; line-height: 1.05; color: var(--morado); }
-  h1 span { color: var(--naranja); }
-  .sub { font-weight: 700; color: var(--suave); font-size: 1.2rem; margin: .6em 0 4vh; }
-  .pasos { display: flex; gap: 2.5vw; margin-bottom: 5vh; }
-  .paso { width: 14rem; }
-  .paso .ic { width: 4.6rem; height: 4.6rem; border-radius: 50%; display: grid; place-items: center; margin: 0 auto .7rem; color: #fff; font-weight: 900; font-size: 2rem; }
-  .paso b { display: block; font-weight: 900; font-size: 1.15rem; }
-  .paso small { display: block; font-weight: 700; color: var(--suave); font-size: .95rem; line-height: 1.3; margin-top: .2em; }
+  #bienvenida img { width: clamp(140px, 14vw, 320px); margin-bottom: 2.5vh; }
+  #bienvenida .sub { margin-bottom: 4.5vh; }
+  .pasos { display: flex; gap: 1.6vw; margin-bottom: 5vh; }
+  .paso { width: 14.5rem; background: #fff; border-radius: 24px; padding: 1.4rem 1.2rem 1.3rem; box-shadow: 0 4px 16px rgba(38,34,63,.06); }
+  .paso .ic { width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center; margin: 0 auto .8rem; color: #fff; font-weight: 800; font-size: 1.5rem; }
+  .paso b { display: block; font-weight: 800; font-size: 1.1rem; color: var(--tinta); }
+  .paso small { display: block; font-weight: 600; color: var(--suave); font-size: .9rem; line-height: 1.35; margin-top: .3em; }
+  .pie { position: absolute; bottom: 2.4vh; right: 2vw; display: flex; gap: .6rem; }
 
   /* ---------- 2. nombres ---------- */
-  #nombres h2, #final h2 { font-weight: 900; font-size: 3rem; margin-bottom: .3em; }
   #nombres .sub { margin-bottom: 5vh; }
-  .jugadores { display: flex; align-items: center; gap: 3vw; margin-bottom: 5vh; }
-  .jugador { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-  .avatar {
-    width: 7rem; height: 7rem; border-radius: 50%; display: grid; place-items: center;
-    background: var(--p); color: #fff; font-weight: 900; font-size: 3rem;
-    box-shadow: 0 10px 28px color-mix(in srgb, var(--p) 35%, transparent); transition: transform .25s;
-  }
+  .jugadores { display: flex; align-items: center; gap: 2.5vw; margin-bottom: 5vh; }
+  .jugador { width: 19rem; background: #fff; border-radius: 28px; padding: 2rem 1.6rem 1.6rem; box-shadow: 0 4px 16px rgba(38,34,63,.06); display: flex; flex-direction: column; align-items: center; gap: 1.2rem; border: 3px solid transparent; transition: border-color .2s; }
+  .jugador:focus-within { border-color: var(--p); }
+  .avatar { width: 6rem; height: 6rem; border-radius: 50%; display: grid; place-items: center; background: var(--p); color: #fff; font-weight: 800; font-size: 2.6rem; }
+  .jugador label { font-weight: 700; font-size: .9rem; color: var(--suave); margin-bottom: -.6rem; }
   .jugador input {
-    width: 15rem; text-align: center; font: inherit; font-weight: 900; font-size: 1.5rem; color: var(--tinta);
-    border: 0; border-bottom: 4px solid var(--linea); padding: .3em .2em; background: transparent;
+    width: 100%; text-align: center; font: inherit; font-weight: 800; font-size: 1.4rem; color: var(--tinta);
+    background: var(--fondo); border: 2px solid var(--linea); border-radius: 14px; padding: .55em .6em;
   }
-  .jugador input:focus { outline: none; border-color: var(--p); }
-  .amp { font-weight: 900; font-size: 3rem; color: var(--gris); }
+  .jugador input:focus { outline: none; border-color: var(--p); background: #fff; }
+  .jugador input::placeholder { color: #B9B6C9; font-weight: 700; }
+  .amp { font-weight: 800; font-size: 2.4rem; color: #C3C0D3; }
 
   /* ---------- 3. intro de nivel ---------- */
-  #intro { background: var(--c); color: #fff; }
-  #intro .tag { font-weight: 900; letter-spacing: .2em; text-transform: uppercase; font-size: 1.3rem; opacity: .85; }
-  #intro .num { font-weight: 900; font-size: 14rem; line-height: .95; }
-  #intro .nom { font-weight: 900; font-size: 4rem; }
-  #intro .desc { font-weight: 700; font-size: 1.4rem; opacity: .9; margin: .4em 0 5vh; }
+  #intro { background: linear-gradient(150deg, var(--c), var(--cOsc)); color: #fff; overflow: hidden; }
+  #intro .tag { font-weight: 700; font-size: 1.4rem; opacity: .85; }
+  #intro .num { font-weight: 900; font-size: 13rem; line-height: .95; }
+  #intro .nom { font-weight: 800; font-size: 3.6rem; }
+  #intro .desc { font-weight: 600; font-size: 1.3rem; opacity: .85; margin: .4em 0 5vh; }
   #intro .btn { background: #fff; color: var(--c); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-  #intro .anillo { position: absolute; border-radius: 50%; border: 5rem solid rgba(255,255,255,.08); pointer-events: none; }
+  #intro .anillo { position: absolute; border-radius: 50%; border: 5rem solid rgba(255,255,255,.07); pointer-events: none; }
 
   /* ---------- 4. pregunta ---------- */
-  #pregunta { justify-content: space-between; padding: 3.5vh 5vw calc(5vh + 3rem); }
-  .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-  .pill { font-weight: 900; color: #fff; background: var(--c); border-radius: 999px; padding: .4em 1.2em; font-size: 1rem; letter-spacing: .04em; }
+  #pregunta { background: linear-gradient(150deg, var(--c), var(--cOsc)); justify-content: space-between; gap: 2.4vh; padding: 3vh 4vw calc(4vh + 2.6rem); }
+  .top { width: 100%; max-width: 1500px; display: flex; align-items: center; justify-content: space-between; gap: 2rem; color: #fff; }
+  .nivel-tag { font-weight: 700; font-size: 1.05rem; opacity: .9; }
   .progreso { display: flex; align-items: center; gap: .55rem; }
-  .progreso i { width: .9rem; height: .9rem; border-radius: 50%; background: var(--linea); transition: transform .3s, background .3s; }
-  .progreso i.hecho { background: var(--dc); }
-  .progreso i.actual { background: var(--dc); transform: scale(1.5); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dc) 25%, transparent); }
-  .progreso i.sep { margin-left: .7rem; }
-  .marcador { display: flex; gap: 1.4rem; }
-  .mini { display: flex; align-items: center; gap: .55rem; font-weight: 900; font-size: 1.5rem; }
-  .mini .av { width: 2.8rem; height: 2.8rem; border-radius: 50%; background: var(--p); color: #fff; display: grid; place-items: center; font-size: 1.2rem; }
-  .mini .n { min-width: 1.4ch; }
+  .progreso i { width: .8rem; height: .8rem; border-radius: 50%; background: rgba(255,255,255,.28); transition: transform .3s, background .3s; }
+  .progreso i.hecho { background: rgba(255,255,255,.85); }
+  .progreso i.actual { background: #fff; transform: scale(1.5); }
+  .progreso i.sep { margin-left: .8rem; }
+  .marcador { display: flex; gap: .7rem; }
+  .mini { display: flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.25rem; color: var(--tinta); background: #fff; border-radius: 999px; padding: .25rem .9rem .25rem .25rem; }
+  .mini .av { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--p); color: #fff; display: grid; place-items: center; font-size: 1rem; }
+  .mini .n { min-width: 1.2ch; text-align: center; }
   .mini .n.pop { animation: pop .55s ease; }
   @keyframes pop { 40% { transform: scale(1.8); color: var(--p); } }
 
-  .centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 1500px; }
-  .contador { font-weight: 900; color: var(--c); font-size: 1.1rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2.5vh; }
-  .q { font-weight: 900; font-size: 4.2rem; line-height: 1.12; text-wrap: balance; max-width: 22ch; }
-  .q.largo { font-size: 3.4rem; max-width: 26ch; }
-  .q.entra { animation: entraQ .6s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes entraQ { from { opacity: 0; transform: scale(.94) translateY(20px); } to { opacity: 1; transform: none; } }
-
-  .turno { display: flex; flex-direction: column; align-items: center; gap: 2.2vh; min-height: 13rem; justify-content: flex-end; }
-  .quien { display: flex; align-items: center; gap: 1.1rem; font-weight: 800; font-size: 1.6rem; }
-  .quien .av { width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--p); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.6rem; flex: none; }
-  .quien b { color: var(--p); font-weight: 900; }
-  .ytu { font-weight: 900; color: #fff; background: var(--turquesa); border-radius: 999px; padding: .25em 1em; font-size: 1.1rem; animation: pop2 .6s ease; }
-  @keyframes pop2 { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: none; opacity: 1; } }
-  .elegir { display: flex; gap: 1.2rem; }
-  .btn.si { --c: var(--turquesa); min-width: 14rem; }
-  .btn.no { background: #fff; color: var(--tinta); border: 3px solid var(--linea); box-shadow: none; min-width: 14rem; }
-  .resultado { font-weight: 900; font-size: 1.6rem; }
-  .resultado .chips { display: flex; gap: .8rem; justify-content: center; margin-top: .6rem; }
-  .chip { font-weight: 900; font-size: 1.05rem; border-radius: 999px; padding: .3em 1em; color: #fff; background: var(--p); }
-  .chip.cero { background: var(--linea); color: var(--suave); }
-
-  .esquina { position: fixed; bottom: 2.4vh; left: 2vw; display: flex; gap: .5rem; z-index: 5; }
-  .esquina button {
-    display: inline-flex; align-items: center; gap: .4em; font-weight: 800; font-size: .85rem; color: var(--suave);
-    padding: .5em .95em; border-radius: 999px; border: 2px solid var(--linea); background: #fff; transition: color .15s, border-color .15s;
+  .tarjeta {
+    flex: 1; width: 100%; max-width: 1500px; min-height: 0; background: #fff; border-radius: 40px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.18); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4vh 5vw; position: relative;
   }
-  .esquina button:hover:not(:disabled) { color: var(--tinta); border-color: var(--gris); }
+  .contador { font-weight: 700; font-size: 1.05rem; color: var(--c); margin-bottom: 2.2vh; }
+  .q { font-weight: 800; font-size: 4.3rem; line-height: 1.15; color: var(--tinta); text-wrap: balance; max-width: 22ch; }
+  .q.largo { font-size: 3.5rem; max-width: 26ch; }
+  .q.entra { animation: entraQ .55s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes entraQ { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* barra de turno: segunda en importancia */
+  .turno {
+    width: 100%; max-width: 1500px; background: rgba(255,255,255,.96); border-radius: 28px;
+    display: flex; align-items: center; gap: 1.6rem; padding: 1rem 1.2rem 1rem 1.8rem; min-height: 6.2rem;
+    box-shadow: 0 12px 30px rgba(0,0,0,.12);
+  }
+  .turno.gira { animation: gira .55s ease both; }
+  @keyframes gira { 0% { transform: rotateX(70deg); opacity: .2; } 100% { transform: none; opacity: 1; } }
+  .etapa { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; padding-right: 1.4rem; border-right: 2px solid var(--linea); }
+  .etapa .t { font-weight: 700; font-size: .85rem; color: var(--suave); }
+  .etapa .v { font-weight: 800; font-size: 1.05rem; color: var(--c); display: flex; align-items: center; gap: .35em; }
+  .etapa .swap { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--c); color: #fff; font-size: .95rem; }
+  .quien { flex: 1; min-width: 0; display: flex; align-items: center; gap: .9rem; text-align: left; font-weight: 600; font-size: 1.4rem; line-height: 1.3; color: var(--texto); }
+  .quien .av { width: 3rem; height: 3rem; border-radius: 50%; background: var(--p); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; flex: none; }
+  .quien .flecha { color: var(--suave); font-weight: 800; }
+  .quien b { font-weight: 800; }
+  .elegir { display: flex; gap: .8rem; flex: none; }
+  .btn.si { --c: var(--verde); min-width: 10rem; }
+  .btn.no { background: #fff; color: var(--tinta); border: 2px solid var(--linea); box-shadow: none; min-width: 10rem; }
+  .res { flex: 1; display: flex; align-items: center; gap: 1rem; text-align: left; }
+  .res .msg { font-weight: 800; font-size: 1.35rem; color: var(--tinta); }
+  .chip { font-weight: 800; font-size: 1rem; border-radius: 999px; padding: .3em .9em; color: #fff; background: var(--p); }
+  .chip.cero { background: var(--fondo); color: var(--suave); }
+
+  .esquina { position: fixed; bottom: 2vh; left: 2vw; display: flex; gap: .5rem; z-index: 5; }
+  .esquina button {
+    display: inline-flex; align-items: center; gap: .4em; font-weight: 700; font-size: .82rem; color: #fff;
+    padding: .45em .95em; border-radius: 999px; border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); transition: background .15s, border-color .15s;
+  }
+  .esquina button:hover:not(:disabled) { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.7); }
   .esquina button:disabled { opacity: .35; cursor: not-allowed; }
-  .logo-esq { position: fixed; bottom: 2.4vh; right: 2vw; height: 3rem; opacity: .9; }
+  .logo-esq { position: fixed; bottom: 1.6vh; right: 2vw; height: 3.1rem; background: #fff; border-radius: 14px; padding: .3rem .5rem; }
 
   /* ---------- 5. final ---------- */
-  #final h2 { font-size: 2.2rem; margin-bottom: 0; }
-  #final .total { font-weight: 900; font-size: 6.5rem; line-height: 1; color: var(--morado); }
-  #final .total small { font-size: .32em; color: var(--gris); }
-  #final .msg { display: inline-block; font-weight: 900; font-size: 1.5rem; color: #fff; border-radius: 999px; padding: .25em 1.2em; margin: 1.2vh 0 3.5vh; }
-  .personas { display: flex; gap: 2vw; justify-content: center; margin-bottom: 3.5vh; }
-  .persona { width: 15rem; border: 3px solid var(--linea); border-radius: 22px; padding: 1rem 1rem .8rem; position: relative; }
-  .persona .avatar { width: 3.4rem; height: 3.4rem; font-size: 1.5rem; margin: 0 auto .4rem; box-shadow: none; }
-  .persona .nm { font-weight: 900; font-size: 1.2rem; }
-  .persona .pt { font-weight: 900; font-size: 2.2rem; color: var(--p); line-height: 1.1; }
-  .persona .pt small { font-size: .45em; color: var(--suave); }
-  .persona .corona { position: absolute; top: -1.1rem; left: 50%; transform: translateX(-50%); background: var(--naranja); color: #fff; font-weight: 900; font-size: .8rem; border-radius: 999px; padding: .25em .9em; white-space: nowrap; }
-  .niveles-res { display: flex; gap: 1.4rem; justify-content: center; margin-bottom: 4vh; }
+  #final h2 { font-size: 2.2rem; }
+  #final .total { font-weight: 900; font-size: 6.5rem; line-height: 1; color: var(--morado); margin-top: 1vh; }
+  #final .total small { font-size: .3em; color: var(--suave); font-weight: 700; }
+  #final .msg { display: inline-block; font-weight: 800; font-size: 1.4rem; color: #fff; border-radius: 999px; padding: .3em 1.3em; margin: 1.4vh 0 3.5vh; }
+  .personas { display: flex; gap: 1.6vw; justify-content: center; margin-bottom: 3vh; }
+  .persona { width: 15rem; background: #fff; border-radius: 24px; padding: 1.2rem 1rem 1rem; position: relative; box-shadow: 0 4px 16px rgba(38,34,63,.06); }
+  .persona .avatar { width: 3.4rem; height: 3.4rem; font-size: 1.5rem; margin: 0 auto .5rem; }
+  .persona .nm { font-weight: 800; font-size: 1.2rem; color: var(--tinta); }
+  .persona .pt { font-weight: 900; font-size: 2.2rem; color: var(--p); line-height: 1.15; }
+  .persona .pt small { font-size: .45em; color: var(--suave); font-weight: 700; }
+  .persona .corona { position: absolute; top: -.95rem; left: 50%; transform: translateX(-50%); background: var(--naranja); color: #fff; font-weight: 800; font-size: .78rem; border-radius: 999px; padding: .25em .9em; white-space: nowrap; }
+  .niveles-res { display: flex; gap: 1.2rem; justify-content: center; margin-bottom: 4vh; background: #fff; border-radius: 24px; padding: 1.1rem 1.6rem; box-shadow: 0 4px 16px rgba(38,34,63,.06); }
   .nr { width: 9rem; }
-  .nr .barra { height: .7rem; border-radius: 999px; background: var(--linea); overflow: hidden; margin: .4rem 0; }
+  .nr .barra { height: .6rem; border-radius: 999px; background: var(--fondo); overflow: hidden; margin: .45rem 0 .35rem; }
   .nr .barra span { display: block; height: 100%; border-radius: 999px; background: var(--dc); width: 0; transition: width 1s ease .4s; }
-  .nr .t { font-weight: 800; font-size: .85rem; color: var(--suave); }
-  .nr .v { font-weight: 900; font-size: 1rem; }
-  .acciones { display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .nr .t { font-weight: 700; font-size: .82rem; color: var(--suave); }
+  .nr .v { font-weight: 800; font-size: .95rem; color: var(--tinta); }
+  .acciones { display: flex; gap: .8rem; justify-content: center; align-items: center; flex-wrap: wrap; }
 
   /* modal */
-  .modal { position: fixed; inset: 0; z-index: 20; background: rgba(43,38,69,.5); display: none; align-items: center; justify-content: center; padding: 4vh 4vw; }
+  .modal { position: fixed; inset: 0; z-index: 20; background: rgba(38,34,63,.5); display: none; align-items: center; justify-content: center; padding: 4vh 4vw; }
   .modal.open { display: flex; animation: aparecer .25s ease both; }
-  .caja { background: #fff; border-radius: 28px; padding: 2.2rem 2.6rem; max-width: 900px; width: 100%; max-height: 90vh; overflow: auto; text-align: center; }
-  .caja h3 { font-weight: 900; font-size: 2rem; margin-bottom: .5rem; }
-  .caja p { font-weight: 700; color: var(--suave); font-size: 1.15rem; margin-bottom: 1.8rem; }
-  .caja .acciones .btn { font-size: 1.05rem; }
-  table.rank { width: 100%; border-collapse: collapse; font-weight: 800; margin-bottom: 1.6rem; text-align: left; }
-  table.rank td { padding: .6rem .5rem; border-bottom: 2px solid var(--linea); }
-  table.rank td:first-child { color: var(--morado); width: 2.5rem; font-weight: 900; }
-  table.rank td:last-child { text-align: right; font-weight: 900; }
+  .caja { background: #fff; border-radius: 28px; padding: 2.2rem 2.6rem; max-width: 880px; width: 100%; max-height: 90vh; overflow: auto; text-align: center; }
+  .caja h3 { font-weight: 800; font-size: 1.9rem; color: var(--tinta); margin-bottom: .5rem; }
+  .caja p { font-weight: 600; color: var(--suave); font-size: 1.1rem; margin-bottom: 1.8rem; }
+  .caja .acciones .btn { font-size: 1rem; }
+  table.rank { width: 100%; border-collapse: collapse; font-weight: 700; margin-bottom: 1.6rem; text-align: left; color: var(--tinta); }
+  table.rank td { padding: .6rem .5rem; border-bottom: 2px solid var(--fondo); }
+  table.rank td:first-child { color: var(--morado); width: 2.5rem; font-weight: 800; }
+  table.rank td:last-child { text-align: right; font-weight: 800; }
 
   .confeti { position: fixed; top: 50%; left: 50%; width: .8rem; height: 1.1rem; border-radius: 3px; z-index: 30; pointer-events: none; animation: confeti 1.2s cubic-bezier(.15,.7,.3,1) forwards; }
   @keyframes confeti { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
@@ -178,21 +200,27 @@
     :root { font-size: 15px; }
     body { overflow: auto; }
     .screen { position: absolute; min-height: 100%; }
-    h1 { font-size: 2.6rem; }
-    .pasos { flex-direction: column; gap: 1.2rem; }
-    .jugadores { flex-direction: column; }
-    .amp { font-size: 2rem; }
+    h1 { font-size: 2.5rem; }
+    .pasos { flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .paso { width: calc(50% - 6px); }
+    .pie { position: static; margin-top: 2rem; }
+    .jugadores { flex-direction: column; width: 100%; }
+    .jugador { width: 100%; }
     #intro .num { font-size: 8rem; }
-    #intro .nom { font-size: 2.6rem; }
-    .top { flex-wrap: wrap; justify-content: center; gap: 1rem; }
-    .q, .q.largo { font-size: 2.1rem; }
-    .quien { font-size: 1.2rem; flex-direction: column; }
-    .elegir { flex-direction: column; width: 100%; }
+    #intro .nom { font-size: 2.4rem; }
+    .top { flex-wrap: wrap; justify-content: center; gap: .8rem; }
+    .tarjeta { border-radius: 26px; min-height: 40vh; }
+    .q, .q.largo { font-size: 2rem; }
+    .turno { flex-direction: column; align-items: stretch; text-align: center; padding: 1.2rem; }
+    .etapa { border-right: 0; align-items: center; padding: 0; }
+    .quien { justify-content: center; font-size: 1.15rem; flex-wrap: wrap; }
+    .elegir { flex-direction: column; }
     .btn.si, .btn.no { min-width: 0; width: 100%; }
-    .esquina { position: static; margin-top: 2rem; flex-wrap: wrap; justify-content: center; }
+    .res { flex-direction: column; text-align: center; }
+    .esquina { position: static; flex-wrap: wrap; justify-content: center; }
     .logo-esq { display: none; }
     .personas, .niveles-res { flex-wrap: wrap; }
-    #final .total { font-size: 5.5rem; }
+    #final .total { font-size: 5rem; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -205,31 +233,33 @@
   <h1>¿Qué tanto me <span>conoces</span>?</h1>
   <p class="sub">Un juego en pareja para descubrir cuánto se conocen</p>
   <div class="pasos">
-    <div class="paso"><div class="ic" style="background:var(--morado)">1</div><b>Lean la pregunta</b><small>Aparece una pregunta en la pantalla</small></div>
+    <div class="paso"><div class="ic" style="background:var(--morado)">1</div><b>Lean la pregunta</b><small>Aparece en la pantalla</small></div>
     <div class="paso"><div class="ic" style="background:var(--naranja)">2</div><b>Adivina</b><small>Di lo que crees que responderá tu compañero/a</small></div>
-    <div class="paso"><div class="ic" style="background:var(--turquesa)">3</div><b>¿Acertaste?</b><small>¡Suma un punto! Luego cambian de rol</small></div>
+    <div class="paso"><div class="ic" style="background:var(--turquesa)">3</div><b>Suma puntos</b><small>Si aciertas, ganas un punto. Luego cambian los roles</small></div>
     <div class="paso"><div class="ic" style="background:var(--azul)">4</div><b>4 niveles</b><small>2 preguntas por nivel, de lo ligero a lo profundo</small></div>
   </div>
   <button class="btn" data-accion="aNombres">Comenzar →</button>
-  <div class="fin-dia">
-    <button class="link" data-accion="ranking">🏆 Ranking</button>
-    <button class="link" data-accion="reiniciarDia">🗓 Reiniciar el día</button>
+  <div class="pie">
+    <button class="ghost" data-accion="ranking">🏆 Ranking</button>
+    <button class="ghost" data-accion="reiniciarDia">🗓 Reiniciar el día</button>
   </div>
 </section>
 
 <!-- 2. NOMBRES -->
 <section class="screen" id="nombres">
   <h2>¿Quiénes juegan?</h2>
-  <p class="sub">Escriban sus nombres</p>
+  <p class="sub">Escriban sus nombres para empezar</p>
   <div class="jugadores">
     <div class="jugador" style="--p:var(--pA)">
       <div class="avatar" id="avA">?</div>
-      <input id="nA" maxlength="16" placeholder="Nombre 1" autocomplete="off" aria-label="Nombre de la persona 1">
+      <label for="nA">Persona 1</label>
+      <input id="nA" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off">
     </div>
     <div class="amp">&amp;</div>
     <div class="jugador" style="--p:var(--pB)">
       <div class="avatar" id="avB">?</div>
-      <input id="nB" maxlength="16" placeholder="Nombre 2" autocomplete="off" aria-label="Nombre de la persona 2">
+      <label for="nB">Persona 2</label>
+      <input id="nB" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off">
     </div>
   </div>
   <button class="btn" data-accion="jugar" id="btnJugar" disabled>¡A jugar! →</button>
@@ -249,15 +279,15 @@
 <!-- 4. PREGUNTA -->
 <section class="screen" id="pregunta">
   <div class="top">
-    <span class="pill" id="pill">Nivel 1 · Rompehielos</span>
+    <span class="nivel-tag" id="nivelTag">Nivel 1 · Rompehielos</span>
     <div class="progreso" id="progreso" aria-label="Progreso"></div>
     <div class="marcador" aria-live="polite">
       <div class="mini" style="--p:var(--pA)"><span class="av" id="mA">A</span><span class="n" id="ptA">0</span></div>
       <div class="mini" style="--p:var(--pB)"><span class="av" id="mB">B</span><span class="n" id="ptB">0</span></div>
     </div>
   </div>
-  <div class="centro">
-    <div class="contador" id="contador">Pregunta 1 de 8</div>
+  <div class="tarjeta">
+    <div class="contador" id="contador">Pregunta 1 de 2</div>
     <p class="q" id="q"></p>
   </div>
   <div class="turno" id="turno" aria-live="polite"></div>
@@ -272,12 +302,12 @@
   <div class="niveles-res" id="fNiveles"></div>
   <div class="acciones">
     <button class="btn" data-accion="otraPareja">Nueva pareja</button>
-    <button class="link" data-accion="ranking">Ver ranking</button>
-    <button class="link" data-accion="reiniciarDia">Reiniciar el día</button>
+    <button class="ghost" data-accion="ranking">🏆 Ranking</button>
+    <button class="ghost" data-accion="reiniciarDia">🗓 Reiniciar el día</button>
   </div>
 </section>
 
-<!-- controles discretos (solo durante el juego) -->
+<!-- controles discretos (solo durante la pregunta) -->
 <div class="esquina" id="esquina" hidden>
   <button data-accion="cambiar" id="btnCambiar" title="Tecla C">🔄 Cambiar pregunta</button>
   <button data-accion="reiniciar" title="Tecla R">⟲ Reiniciar</button>
@@ -285,7 +315,7 @@
 </div>
 <img class="logo-esq" id="logoEsq" src="logo-crei.png" alt="" hidden>
 
-<!-- confirmación / ranking -->
+<!-- modal -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTit">
   <div class="caja">
     <h3 id="mTit"></h3>
@@ -301,7 +331,7 @@
 const PREGUNTAS_POR_NIVEL = 2;
 
 const NIVELES = [
-  { id: 1, nombre: "Rompehielos", desc: "Para calentar: gustos y costumbres", color: "#5B4F9C", preguntas: [
+  { id: 1, nombre: "Rompehielos", desc: "Para calentar: gustos y costumbres", color: "#5B4F9C", oscuro: "#41377A", preguntas: [
     "¿Café, té o infusión para empezar el día?",
     "¿Cuál es tu comida favorita?",
     "¿Playa, campo o ciudad para unas vacaciones?",
@@ -319,7 +349,7 @@ const NIVELES = [
     "¿Ceviche, lomo saltado o ají de gallina?",
     "¿Qué app es la que más usas en tu celular?"
   ]},
-  { id: 2, nombre: "Mi historia", desc: "Pasado, origen y anécdotas", color: "#EF8115", preguntas: [
+  { id: 2, nombre: "Mi historia", desc: "Pasado, origen y anécdotas", color: "#EF8115", oscuro: "#C9610A", preguntas: [
     "¿En qué ciudad o pueblo creciste?",
     "¿Cuál fue tu primer trabajo?",
     "¿Qué querías ser de grande cuando eras niño/a?",
@@ -337,7 +367,7 @@ const NIVELES = [
     "¿Cuál es la anécdota más graciosa que te ha pasado en el trabajo?",
     "¿Cuál es el mejor consejo que te han dado?"
   ]},
-  { id: 3, nombre: "Lo que me mueve", desc: "Motivaciones, valores y hobbies", color: "#22B1BD", preguntas: [
+  { id: 3, nombre: "Lo que me mueve", desc: "Motivaciones, valores y hobbies", color: "#1FA5B1", oscuro: "#137C86", preguntas: [
     "¿Qué es lo que más disfrutas de tu trabajo?",
     "¿Qué te pone de buen humor un lunes por la mañana?",
     "¿Qué haces para desconectarte después de un día difícil?",
@@ -355,7 +385,7 @@ const NIVELES = [
     "¿Con qué palabra te describirían tus amigos?",
     "¿Qué te gustaría que tus compañeros supieran de ti?"
   ]},
-  { id: 4, nombre: "Mis sueños", desc: "Metas, deseos y futuro", color: "#1E70B7", preguntas: [
+  { id: 4, nombre: "Mis sueños", desc: "Metas, deseos y futuro", color: "#1E70B7", oscuro: "#154F86", preguntas: [
     "¿Qué lugar del mundo sueñas conocer?",
     "¿Qué te gustaría aprender este año?",
     "Si ganaras la lotería, ¿qué es lo primero que harías?",
@@ -383,12 +413,11 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-/* Mazo por nivel: se saca la de arriba y vuelve al fondo → no se repiten entre parejas */
-let mazos = LS.get("qtmc2-mazos", null);
-if (!mazos || !NIVELES.every(n => Array.isArray(mazos[n.id]) && mazos[n.id].length === n.preguntas.length)) {
-  mazos = {}; NIVELES.forEach(n => mazos[n.id] = barajar(n.preguntas.map((_, i) => i))); LS.set("qtmc2-mazos", mazos);
-}
-function sacar(id) { const m = mazos[id]; const i = m.shift(); m.push(i); LS.set("qtmc2-mazos", mazos); return i; }
+function mazosNuevos() { const m = {}; NIVELES.forEach(n => m[n.id] = barajar(n.preguntas.map((_, i) => i))); LS.set("qtmc3-mazos", m); return m; }
+let mazos = LS.get("qtmc3-mazos", null);
+if (!mazos || !NIVELES.every(n => Array.isArray(mazos[n.id]) && mazos[n.id].length === n.preguntas.length)) mazos = mazosNuevos();
+/* se saca la de arriba y vuelve al fondo → no se repiten entre parejas */
+function sacar(id) { const m = mazos[id]; const i = m.shift(); m.push(i); LS.set("qtmc3-mazos", mazos); return i; }
 
 /* =========================================================
    ESTADO
@@ -400,7 +429,7 @@ st = nuevo();
 
 const $ = s => document.querySelector(s);
 const nivelActual = () => NIVELES[Math.floor(st.paso / PREGUNTAS_POR_NIVEL)];
-const enNivel = () => st.paso % PREGUNTAS_POR_NIVEL;          // 0 = primera pregunta del nivel
+const enNivel = () => st.paso % PREGUNTAS_POR_NIVEL;
 const inicial = s => (s.trim()[0] || "?").toUpperCase();
 const COLOR_P = ["var(--pA)", "var(--pB)"];
 let pantalla = "bienvenida";
@@ -412,10 +441,14 @@ function mostrar(id) {
   $("#esquina").hidden = !jugando; $("#logoEsq").hidden = !jugando;
   pantalla = id;
 }
-function setColor(c) { document.documentElement.style.setProperty("--c", c); }
+function setColor(n) {
+  const r = document.documentElement.style;
+  r.setProperty("--c", n ? n.color : "var(--morado)");
+  r.setProperty("--cOsc", n ? n.oscuro : "#41377A");
+}
 
 /* ---------- nombres ---------- */
-function aNombres() { setColor("var(--morado)"); mostrar("nombres"); setTimeout(() => $("#nA").focus(), 50); }
+function aNombres() { setColor(null); mostrar("nombres"); setTimeout(() => $("#nA").focus(), 60); }
 function actualizarNombres() {
   $("#avA").textContent = inicial($("#nA").value);
   $("#avB").textContent = inicial($("#nB").value);
@@ -437,7 +470,7 @@ function jugar() {
 
 /* ---------- intro de nivel ---------- */
 function introNivel() {
-  const n = nivelActual(); setColor(n.color);
+  const n = nivelActual(); setColor(n);
   $("#introNum").textContent = n.id; $("#introNom").textContent = n.nombre;
   $("#introDesc").textContent = `${n.desc} · ${PREGUNTAS_POR_NIVEL} preguntas`;
   mostrar("intro");
@@ -445,72 +478,67 @@ function introNivel() {
 function empezarNivel() { nuevaPregunta(); mostrar("pregunta"); }
 
 /* ---------- pregunta ---------- */
-function nuevaPregunta() {
-  const n = nivelActual(); setColor(n.color);
-  st.qIdx = sacar(n.id); st.fase = 0; st.ronda = [0, 0];
-  pintarPregunta();
-}
+function nuevaPregunta() { const n = nivelActual(); setColor(n); st.qIdx = sacar(n.id); st.fase = 0; st.ronda = [0, 0]; pintarPregunta(); }
 function pintarPregunta() {
   const n = nivelActual();
-  $("#pill").textContent = `Nivel ${n.id} · ${n.nombre}`;
+  $("#nivelTag").textContent = `Nivel ${n.id} · ${n.nombre}`;
   $("#contador").textContent = `Pregunta ${enNivel() + 1} de ${PREGUNTAS_POR_NIVEL}`;
   const q = $("#q"); q.textContent = n.preguntas[st.qIdx];
   q.classList.toggle("largo", q.textContent.length > 50);
   q.classList.remove("entra"); void q.offsetWidth; q.classList.add("entra");
-  pintarProgreso(); pintarTurno();
+  pintarProgreso(); pintarTurno(false);
 }
 function pintarProgreso() {
   const p = $("#progreso"); p.innerHTML = "";
   for (let i = 0; i < TOTAL; i++) {
     const d = document.createElement("i");
-    const niv = NIVELES[Math.floor(i / PREGUNTAS_POR_NIVEL)];
-    d.style.setProperty("--dc", niv.color);
     if (i > 0 && i % PREGUNTAS_POR_NIVEL === 0) d.classList.add("sep");
     if (i < st.paso) d.classList.add("hecho"); else if (i === st.paso) d.classList.add("actual");
     p.appendChild(d);
   }
 }
-/* Quién adivina: en la 1ª mitad del turno adivina una persona; en «¿Y tú?» la otra.
-   Se alterna quién empieza en cada pregunta. */
+/* Turno 1: adivina una persona. Turno 2: cambian los roles. Se alterna quién empieza. */
 function adivinaAhora() { const primero = st.paso % 2; return st.fase === 0 ? primero : 1 - primero; }
 
-function pintarTurno() {
+function avatar(i) { const s = document.createElement("span"); s.className = "av"; s.style.setProperty("--p", COLOR_P[i]); s.textContent = inicial(st.nombres[i]); return s; }
+function nombreB(i) { const b = document.createElement("b"); b.style.color = COLOR_P[i]; b.textContent = st.nombres[i]; return b; }
+
+function pintarTurno(animar) {
   const t = $("#turno"); t.innerHTML = "";
   $("#btnCambiar").disabled = st.fase !== 0;
+
   if (st.fase < 2) {
     const a = adivinaAhora(), r = 1 - a;
-    if (st.fase === 1) { const y = document.createElement("div"); y.className = "ytu"; y.textContent = "¡Ahora al revés! ¿Y tú?"; t.appendChild(y); }
-    const q = document.createElement("div"); q.className = "quien"; q.style.setProperty("--p", COLOR_P[a]);
-    const av = document.createElement("span"); av.className = "av"; av.textContent = inicial(st.nombres[a]);
-    const tx = document.createElement("span");
-    const bA = document.createElement("b"); bA.textContent = st.nombres[a];
-    const bR = document.createElement("b"); bR.textContent = st.nombres[r]; bR.style.color = COLOR_P[r];
-    tx.append(bA, " adivina… ¿qué responderá ", bR, "?");
-    q.append(av, tx);
+    const et = document.createElement("div"); et.className = "etapa";
+    et.innerHTML = `<span class="t">Turno ${st.fase + 1} de 2</span><span class="v">${st.fase === 0 ? "Adivinar" : '<span class="swap">⇄</span> Cambian los roles'}</span>`;
+    const q = document.createElement("div"); q.className = "quien";
+    const txt = document.createElement("span");
+    txt.append(nombreB(a), " adivina la respuesta de ", nombreB(r));
+    q.append(txt);
     const el = document.createElement("div"); el.className = "elegir";
-    el.innerHTML = `<button class="btn si" data-accion="si">✓ ¡Acertó!</button><button class="btn no" data-accion="no">✗ No acertó</button>`;
-    t.append(q, el);
+    el.innerHTML = `<button class="btn si" data-accion="si">✓ Acertó</button><button class="btn no" data-accion="no">✗ No acertó</button>`;
+    t.append(et, q, el);
   } else {
-    const res = document.createElement("div"); res.className = "resultado";
+    const et = document.createElement("div"); et.className = "etapa";
+    et.innerHTML = `<span class="t">Resultado</span><span class="v">+${st.ronda[0] + st.ronda[1]} ${st.ronda[0] + st.ronda[1] === 1 ? "punto" : "puntos"}</span>`;
+    const res = document.createElement("div"); res.className = "res";
     const suma = st.ronda[0] + st.ronda[1];
-    res.textContent = suma === 2 ? "¡Los dos acertaron! 🎉" : suma === 1 ? "¡Un acierto!" : "Esta vez no… ¡cuéntense el porqué!";
-    const ch = document.createElement("div"); ch.className = "chips";
-    [0, 1].forEach(i => {
-      const c = document.createElement("span"); c.className = "chip" + (st.ronda[i] ? "" : " cero");
-      c.style.setProperty("--p", COLOR_P[i]); c.textContent = `${st.nombres[i]} +${st.ronda[i]}`; ch.appendChild(c);
-    });
-    res.appendChild(ch);
+    const m = document.createElement("span"); m.className = "msg";
+    m.textContent = suma === 2 ? "¡Los dos acertaron!" : suma === 1 ? "¡Un acierto!" : "Esta vez no… ¡cuéntense el porqué!";
+    res.appendChild(m);
+    [0, 1].forEach(i => { const c = document.createElement("span"); c.className = "chip" + (st.ronda[i] ? "" : " cero"); c.style.setProperty("--p", COLOR_P[i]); c.textContent = `${st.nombres[i]} +${st.ronda[i]}`; res.appendChild(c); });
     const ult = st.paso + 1 >= TOTAL, finNivel = enNivel() + 1 === PREGUNTAS_POR_NIVEL;
     const b = document.createElement("button"); b.className = "btn"; b.dataset.accion = "siguiente";
     b.textContent = ult ? "Ver resultados →" : finNivel ? `Ir al Nivel ${nivelActual().id + 1} →` : "Siguiente pregunta →";
-    t.append(res, b);
+    t.append(et, res, b);
   }
+  if (animar) { t.classList.remove("gira"); void t.offsetWidth; t.classList.add("gira"); }
 }
 function responder(ok) {
   if (pantalla !== "pregunta" || st.fase > 1) return;
   const a = adivinaAhora();
   if (ok) { st.pts[a]++; st.ronda[a] = 1; st.porNivel[nivelActual().id]++; confeti(); pintarPuntos(a); }
-  st.fase++; pintarTurno();
+  st.fase++; pintarTurno(true);
 }
 function siguiente() {
   if (pantalla !== "pregunta" || st.fase !== 2) return;
@@ -526,13 +554,12 @@ function pintarPuntos(anim) {
 
 /* ---------- final ---------- */
 function final() {
-  setColor("var(--morado)");
+  setColor(null);
   const total = st.pts[0] + st.pts[1], max = TOTAL * 2, r = total / max;
   $("#fTotal").textContent = total; $("#fMax").textContent = max;
   const m = $("#fMsg");
   m.textContent = r >= .8 ? "¡Almas gemelas!" : r >= .5 ? "¡Buen equipo!" : "¡A conocerse más!";
   m.style.background = r >= .8 ? "var(--morado)" : r >= .5 ? "var(--turquesa)" : "var(--naranja)";
-
   const P = $("#fPersonas"); P.innerHTML = "";
   [0, 1].forEach(i => {
     const d = document.createElement("div"); d.className = "persona"; d.style.setProperty("--p", COLOR_P[i]);
@@ -552,18 +579,19 @@ function final() {
     requestAnimationFrame(() => requestAnimationFrame(() => d.querySelector(".barra span").style.width = (v / mx * 100) + "%"));
   });
   if (!st.guardado) {
-    const rk = LS.get("qtmc2-ranking", []);
+    const rk = LS.get("qtmc3-ranking", []);
     rk.push({ pareja: `${st.nombres[0]} & ${st.nombres[1]}`, pts: total, max, fecha: new Date().toISOString() });
-    LS.set("qtmc2-ranking", rk); st.guardado = true;
+    LS.set("qtmc3-ranking", rk); st.guardado = true;
   }
   mostrar("final");
   for (let i = 0; i < 4; i++) setTimeout(() => confeti(40), i * 300);
 }
 
-/* ---------- modal: ranking y confirmaciones ---------- */
+/* ---------- modal ---------- */
 function modal(titulo, cuerpo, botones) {
   $("#mTit").textContent = titulo;
-  const b = $("#mBody"); b.innerHTML = ""; if (typeof cuerpo === "string") { const p = document.createElement("p"); p.textContent = cuerpo; b.appendChild(p); } else b.appendChild(cuerpo);
+  const b = $("#mBody"); b.innerHTML = "";
+  if (typeof cuerpo === "string") { const p = document.createElement("p"); p.textContent = cuerpo; b.appendChild(p); } else b.appendChild(cuerpo);
   const a = $("#mAcc"); a.innerHTML = "";
   botones.forEach(([txt, fn, claro]) => { const x = document.createElement("button"); x.className = "btn" + (claro ? " claro" : ""); x.textContent = txt; x.onclick = () => { cerrar(); fn && fn(); }; a.appendChild(x); });
   $("#modal").classList.add("open"); a.lastChild.focus();
@@ -572,15 +600,14 @@ function cerrar() { $("#modal").classList.remove("open"); }
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal") cerrar(); });
 
 function reiniciar() {
-  modal("¿Reiniciar el juego?", "Se perderán los puntos de esta pareja y volverán al inicio.",
-    [["Cancelar", null, true], ["Sí, reiniciar", volverInicio]]);
+  modal("¿Reiniciar el juego?", "Se perderán los puntos de esta pareja y volverán al inicio.", [["Cancelar", null, true], ["Sí, reiniciar", volverInicio]]);
 }
-function volverInicio() { st = nuevo(); $("#nA").value = ""; $("#nB").value = ""; actualizarNombres(); setColor("var(--morado)"); mostrar("bienvenida"); }
+function volverInicio() { st = nuevo(); $("#nA").value = ""; $("#nB").value = ""; actualizarNombres(); setColor(null); mostrar("bienvenida"); }
 
 function ranking() {
-  const rk = LS.get("qtmc2-ranking", []).slice().sort((a, b) => b.pts - a.pts || new Date(a.fecha) - new Date(b.fecha));
+  const rk = LS.get("qtmc3-ranking", []).slice().sort((a, b) => b.pts - a.pts || new Date(a.fecha) - new Date(b.fecha));
   let cuerpo;
-  if (!rk.length) cuerpo = "Aún no hay parejas registradas.";
+  if (!rk.length) cuerpo = "Aún no hay parejas registradas hoy.";
   else {
     cuerpo = document.createElement("table"); cuerpo.className = "rank";
     let lugar = 0, prev = null;
@@ -591,24 +618,19 @@ function ranking() {
       tr.children[1].textContent = x.pareja; cuerpo.appendChild(tr);
     });
   }
-  modal("🏆 Ranking de parejas", cuerpo, [
-    ["Reiniciar el día", reiniciarDia, true],
-    ["Cerrar", null]
-  ]);
+  modal("🏆 Ranking de parejas", cuerpo, [["Reiniciar el día", reiniciarDia, true], ["Cerrar", null]]);
 }
 
-/* Fin del día: borra todas las parejas del ranking y vuelve a mezclar las preguntas */
+/* Fin del día: borra todas las parejas y vuelve a mezclar las preguntas */
 function reiniciarDia() {
-  const n = LS.get("qtmc2-ranking", []).length;
+  const n = LS.get("qtmc3-ranking", []).length;
   const txt = n
     ? `Se borrarán ${n === 1 ? "la pareja registrada" : `las ${n} parejas registradas`} y las preguntas se volverán a mezclar. Esto no se puede deshacer.`
     : "No hay parejas registradas. Las preguntas se volverán a mezclar para empezar de cero.";
   modal("¿Reiniciar el día?", txt, [
     ["Cancelar", null, true],
     ["Sí, borrar todo", () => {
-      LS.set("qtmc2-ranking", []);
-      mazos = {}; NIVELES.forEach(x => mazos[x.id] = barajar(x.preguntas.map((_, i) => i))); LS.set("qtmc2-mazos", mazos);
-      volverInicio();
+      LS.set("qtmc3-ranking", []); mazos = mazosNuevos(); volverInicio();
       modal("¡Listo para un nuevo día!", "Se borraron todas las parejas. El juego quedó como nuevo.", [["Aceptar", null]]);
     }]
   ]);
@@ -621,7 +643,7 @@ function confeti(n = 24) {
   for (let i = 0; i < n; i++) {
     const s = document.createElement("span"); s.className = "confeti";
     const ang = Math.random() * Math.PI * 2, d = 18 + Math.random() * 40;
-    s.style.background = COLORES[i % 4];
+    s.style.background = pantalla === "pregunta" ? ["#fff", "#FFD27A", "#fff", "#B8F0F4"][i % 4] : COLORES[i % 4];
     s.style.setProperty("--dx", `${Math.cos(ang) * d}vw`); s.style.setProperty("--dy", `${Math.sin(ang) * d}vh`);
     s.style.setProperty("--rot", `${Math.random() * 720 - 360}deg`);
     document.body.appendChild(s); setTimeout(() => s.remove(), 1300);
@@ -638,8 +660,7 @@ const ACC = {
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-accion]"); if (b && !b.disabled && ACC[b.dataset.accion]) ACC[b.dataset.accion](); });
 
-/* Teclado (para manejarlo desde la laptop conectada al TV):
-   Enter = continuar · A = acertó · N = no acertó · C = cambiar · R = reiniciar · F = pantalla completa */
+/* Teclado: Enter = continuar · A = acertó · N = no acertó · C = cambiar · R = reiniciar · F = pantalla completa */
 document.addEventListener("keydown", e => {
   if (e.target.matches("input")) return;
   const k = e.key.toLowerCase();
